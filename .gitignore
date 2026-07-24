@@ -1,0 +1,27 @@
+# dependencies
+node_modules/
+.npm/
+.pnpm-store/
+
+# build
+client/dist/
+*.local
+
+# logs / cache
+*.log
+.DS_Store
+.vite/
+coverage/
+
+# env / secrets
+.env
+.env.*
+!.env.example
+
+# editor
+.idea/
+.vscode/
+*.swp
+
+# optional local packages
+PetalBloom-play.zip
