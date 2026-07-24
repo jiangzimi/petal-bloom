@@ -345,6 +345,61 @@
         margin-bottom: 8px;
       }
       #death-stats { white-space: pre-line; line-height: 1.5; font-size: 13px; }
+      #tutorial-box {
+        position: absolute;
+        top: 72px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(420px, 92vw);
+        background: rgba(15, 40, 28, 0.92);
+        border: 1px solid rgba(255,255,255,0.18);
+        border-radius: 12px;
+        padding: 12px 14px;
+        color: #fff;
+        z-index: 18;
+        pointer-events: none;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+        display: none;
+      }
+      #tutorial-box.show { display: block; }
+      #tutorial-box .t-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        opacity: 0.85;
+        margin-bottom: 6px;
+      }
+      #tutorial-box .t-title {
+        font-size: 16px;
+        font-weight: 800;
+        margin-bottom: 4px;
+      }
+      #tutorial-box .t-detail {
+        font-size: 13px;
+        line-height: 1.45;
+        opacity: 0.95;
+      }
+      #tutorial-box .t-progress {
+        margin-top: 8px;
+        height: 6px;
+        background: rgba(255,255,255,0.15);
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      #tutorial-box .t-progress > i {
+        display: block;
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #81c784, #ffe566);
+        transition: width 0.2s ease;
+      }
+      #play-link {
+        margin-top: 8px;
+        font-size: 12px;
+        opacity: 0.8;
+      }
+      #play-link a { color: #ffe566; }
       .talent-row, .challenge {
         display: flex;
         justify-content: space-between;
@@ -600,6 +655,15 @@
           打怪掉落 · 合成 · 天赋 · 传送门换区<br />
           P 暂停 · 手机：左半屏摇杆，右半屏攻击
         </div>
+        <div id="tutorial-box">
+          <div class="t-head">
+            <span>新手引导</span>
+            <span id="tutorial-step-label">1/5</span>
+          </div>
+          <div class="t-title" id="tutorial-title">移动</div>
+          <div class="t-detail" id="tutorial-detail">…</div>
+          <div class="t-progress"><i id="tutorial-bar"></i></div>
+        </div>
         <button type="button" id="touch-defend">防守</button>
         <div id="toast"></div>
         <div id="loadout">
@@ -707,7 +771,7 @@
             <button type="button" id="btn-continue" class="secondary">继续游戏</button>
             <button type="button" id="btn-new-game">开始游戏</button>
           </div>
-          <p class="footer">本地存档 · 无需登录</p>
+          <p class="footer">本地存档 · 无需登录 · 在线试玩见 README</p>
         </div>
       </div>
     </div>

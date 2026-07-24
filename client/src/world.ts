@@ -49,6 +49,13 @@ import {
   sub,
   type Vec2,
 } from "./math";
+import {
+  bumpTutorial,
+  currentStep,
+  emptyTutorial,
+  TUTORIAL_STEPS,
+  type TutorialState,
+} from "./tutorial";
 
 const DEFAULT_ORBIT = 55;
 const ATTACK_ORBIT = 105;
@@ -107,9 +114,12 @@ export class World {
   killStreak = 0;
   killStreakTimer = 0;
   bestKillStreak = 0;
+  tutorial: TutorialState = emptyTutorial();
   private saveTimer = 0;
   private killByKind: Record<string, number> = {};
   private lastHurtSound = 0;
+  private moveAccum = 0;
+  private lastPos = { x: 0, y: 0 };
 
   constructor() {
     const z = ZONES.training;
@@ -164,6 +174,7 @@ export class World {
       this.sessionCollected = 0;
       this.playTime = 0;
       this.highestRaritySeen = "common";
+      this.tutorial = emptyTutorial();
       this.seedStarterInventory();
       this.refreshShop();
       this.applyTalents();
@@ -174,7 +185,56 @@ export class World {
     this.panel = "none";
     this.flower.dead = false;
     this.flower.health = this.flower.maxHealth;
+    this.lastPos = { x: this.flower.x, y: this.flower.y };
+    this.moveAccum = 0;
     audio.ui();
+  }
+
+  getTutorialUI(): {
+    visible: boolean;
+    title: string;
+    detail: string;
+    progress: string;
+    step: number;
+    total: number;
+  } {
+    const step = currentStep(this.tutorial);
+    if (!step) {
+      return {
+        visible: false,
+        title: "",
+        detail: "",
+        progress: "",
+        step: TUTORIAL_STEPS.length,
+        total: TUTORIAL_STEPS.length,
+      };
+    }
+    const cur = this.tutorial.progress[step.id] ?? 0;
+    return {
+      visible: true,
+      title: step.title,
+      detail: step.detail,
+      progress: `${cur}/${step.target}`,
+      step: this.tutorial.stepIndex + 1,
+      total: TUTORIAL_STEPS.length,
+    };
+  }
+
+  private advanceTutorial(
+    id: Parameters<typeof bumpTutorial>[1],
+    amount = 1,
+  ): void {
+    const r = bumpTutorial(this.tutorial, id, amount);
+    if (r.advanced) {
+      if (r.finished) {
+        this.showToast("新手引导完成！可以去花园探索了");
+        audio.levelUp();
+      } else {
+        this.showToast(`完成：${r.stepTitle}`);
+        audio.ui();
+      }
+      this.saveProgress();
+    }
   }
 
   togglePause(): void {
@@ -297,6 +357,7 @@ export class World {
     this.portalHold = 0;
     this.showToast(`进入 ${z.nameZh}`);
     audio.portal();
+    if (zoneId === "garden") this.advanceTutorial("portal");
   }
 
   update(dt: number, input: Input, viewW: number, viewH: number): void {
@@ -323,7 +384,10 @@ export class World {
       return;
     }
 
-    if (input.consumeKey("z")) this.togglePanel("inventory");
+    if (input.consumeKey("z")) {
+      this.togglePanel("inventory");
+      if (this.panel === "inventory") this.advanceTutorial("inventory");
+    }
     if (input.consumeKey("c")) this.togglePanel("craft");
     if (input.consumeKey("x")) this.togglePanel("talents");
     if (input.consumeKey("b") || input.consumeKey("v")) this.togglePanel("shop");
@@ -362,6 +426,18 @@ export class World {
     }
 
     this.updateFlowerMovement(dt, input);
+    // 教程：移动
+    const moved = dist(this.flower, this.lastPos);
+    if (moved > 0.5) {
+      this.moveAccum += moved;
+      this.lastPos = { x: this.flower.x, y: this.flower.y };
+      if (this.moveAccum > 120) this.advanceTutorial("move");
+    }
+    // 教程：进攻
+    if (input.isAttackHeld() && this.flower.orbitRadius > 70) {
+      this.advanceTutorial("attack");
+    }
+
     this.updateOrbit(dt, input);
     this.updatePetals(dt);
     this.updateMobs(dt);
@@ -401,7 +477,10 @@ export class World {
   ): void {
     this.panel = this.panel === which ? "none" : which;
     if (this.panel === "none") this.selectedStack = null;
-    else audio.ui();
+    else {
+      audio.ui();
+      if (which === "inventory") this.advanceTutorial("inventory");
+    }
   }
 
   showToast(msg: string, seconds = 2.2): void {
@@ -793,6 +872,7 @@ export class World {
     this.sessionKills += 1;
     this.killByKind[m.kind] = (this.killByKind[m.kind] ?? 0) + 1;
     this.noteRarity(m.rarity);
+    this.advanceTutorial("kill");
     this.effects.burst(m.x, m.y, m.elite ? "#ffd54f" : "#ffecb3", m.elite ? 18 : 12);
     this.effects.label(m.x, m.y - m.radius, `+${m.xp} XP`, "#81d4fa");
     if (m.elite) this.effects.label(m.x, m.y - m.radius - 18, "精英!", "#ffd54f");
@@ -848,7 +928,12 @@ export class World {
     }
 
     // 精英多掉 1–2 个
-    const dropCount = m.elite ? 1 + (Math.random() < 0.7 ? 1 : 0) + (Math.random() < 0.35 ? 1 : 0) : Math.random() < 0.8 ? 1 : 0;
+    // 掉落率略提高，对齐 PROGRESSION 前期友好
+    const dropCount = m.elite
+      ? 1 + (Math.random() < 0.75 ? 1 : 0) + (Math.random() < 0.4 ? 1 : 0)
+      : Math.random() < 0.86
+        ? 1
+        : 0;
     for (let i = 0; i < dropCount; i++) {
       let rarity = m.rarity;
       // 精英有概率掉更高一档
@@ -1118,6 +1203,7 @@ export class World {
         highestRaritySeen: this.highestRaritySeen,
         sfxEnabled: this.sfxEnabled,
         bestKillStreak: this.bestKillStreak,
+        tutorial: this.tutorial,
         day: daySeed(),
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(data));
@@ -1171,6 +1257,16 @@ export class World {
       }
       if (typeof data.sfxEnabled === "boolean") this.sfxEnabled = data.sfxEnabled;
       if (typeof data.bestKillStreak === "number") this.bestKillStreak = data.bestKillStreak;
+      if (data.tutorial && typeof data.tutorial === "object") {
+        this.tutorial = {
+          ...emptyTutorial(),
+          ...(data.tutorial as TutorialState),
+          progress: {
+            ...emptyTutorial().progress,
+            ...((data.tutorial as TutorialState).progress ?? {}),
+          },
+        };
+      }
       if (data.challengeProgress && typeof data.challengeProgress === "object") {
         this.challengeProgress = data.challengeProgress as Record<string, number>;
       }

@@ -12,6 +12,7 @@ import {
 } from "./data/mobs";
 import type { RarityId } from "./data/rarities";
 import type { TalentBonuses } from "./data/talents";
+import { xpToNextLevel } from "./data/levels";
 import { flowerBodyDamage, flowerMaxHealth } from "./math";
 
 export interface LivePetal {
@@ -150,7 +151,7 @@ export function createFlower(x: number, y: number, name: string): Flower {
     radius: 22,
     level,
     xp: 0,
-    xpToLevel: 20,
+    xpToLevel: xpToNextLevel(1),
     health: maxHealth,
     maxHealth,
     baseMaxHealth: maxHealth,

@@ -39,11 +39,13 @@ export const ZONES: Record<ZoneId, ZoneDef> = {
     bgAccent: "rgba(255,255,255,0.08)",
     spawnX: 1200,
     spawnY: 900,
+    // 前期友好：多数 Common，少量 Unusual，极低 Rare 惊喜
     rarityWeights: [
-      { rarity: "common", weight: 80 },
-      { rarity: "unusual", weight: 20 },
+      { rarity: "common", weight: 70 },
+      { rarity: "unusual", weight: 28 },
+      { rarity: "rare", weight: 2 },
     ],
-    mobCount: 36,
+    mobCount: 32,
     portals: [
       {
         id: "to-garden",
@@ -67,12 +69,12 @@ export const ZONES: Record<ZoneId, ZoneDef> = {
     spawnX: 400,
     spawnY: 1400,
     rarityWeights: [
-      { rarity: "common", weight: 45 },
+      { rarity: "common", weight: 40 },
       { rarity: "unusual", weight: 35 },
-      { rarity: "rare", weight: 15 },
-      { rarity: "epic", weight: 5 },
+      { rarity: "rare", weight: 18 },
+      { rarity: "epic", weight: 7 },
     ],
-    mobCount: 55,
+    mobCount: 50,
     portals: [
       {
         id: "to-training",
@@ -112,12 +114,12 @@ export const ZONES: Record<ZoneId, ZoneDef> = {
     spawnX: 300,
     spawnY: 1300,
     rarityWeights: [
-      { rarity: "unusual", weight: 30 },
-      { rarity: "rare", weight: 40 },
-      { rarity: "epic", weight: 22 },
+      { rarity: "unusual", weight: 25 },
+      { rarity: "rare", weight: 42 },
+      { rarity: "epic", weight: 25 },
       { rarity: "legendary", weight: 8 },
     ],
-    mobCount: 48,
+    mobCount: 46,
     portals: [
       {
         id: "back-garden",
@@ -141,12 +143,12 @@ export const ZONES: Record<ZoneId, ZoneDef> = {
     spawnX: 300,
     spawnY: 1200,
     rarityWeights: [
-      { rarity: "unusual", weight: 25 },
+      { rarity: "unusual", weight: 22 },
       { rarity: "rare", weight: 40 },
-      { rarity: "epic", weight: 25 },
+      { rarity: "epic", weight: 28 },
       { rarity: "legendary", weight: 10 },
     ],
-    mobCount: 45,
+    mobCount: 44,
     portals: [
       {
         id: "back-garden-o",
